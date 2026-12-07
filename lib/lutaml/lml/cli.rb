@@ -64,7 +64,7 @@ module Lutaml
       method_option :output, type: :string, aliases: '-o',
                              desc: 'Output path (file or directory)'
       method_option :formatter, type: :string, aliases: '-f',
-                                desc: 'Output formatter (default: graphviz)'
+                                desc: 'Output formatter (default: elk)'
       method_option :type, type: :string, aliases: '-t',
                            desc: 'Output format type (svg, png, dot, etc.)'
       method_option :input_format, type: :string, aliases: '-i',
@@ -77,8 +77,9 @@ module Lutaml
                            desc: 'Node attributes (key=value,key2=value2)'
       method_option :all, type: :string, aliases: '-a',
                           desc: 'Set attributes for graph, edge, and node'
-      method_option :layout, type: :string, enum: %w[graphviz elk], default: 'graphviz',
-                             desc: 'Layout engine (elk requires the elkrb gem)'
+      method_option :layout, type: :string, enum: %w[graphviz elk], default: 'elk',
+                             desc: 'Layout engine (graphviz emits DOT source; ' \
+                                   'elk renders SVG/PNG/PDF in-process)'
       def generate(*paths)
         assert_input_paths(paths)
 
@@ -472,12 +473,26 @@ module Lutaml
         def setup_formatter_options
           return unless @formatter
 
-          @formatter.type = @type if @type
+          apply_output_type
 
           FORMATTER_ATTR_TARGETS.each do |target|
             apply_kv_to_formatter(target, options[target]) if options[target]
           end
           apply_kv_to_formatter(:all, options[:all]) if options[:all]
+        end
+
+        def apply_output_type
+          @formatter.type = @type if @type
+        rescue ArgumentError => e
+          raise Thor::Error, "#{e.message}; #{output_type_remedy}"
+        end
+
+        def output_type_remedy
+          if @formatter.is_a?(::Lutaml::Formatter::Graphviz)
+            'use --layout elk for SVG, PNG and PDF output'
+          else
+            'use --layout graphviz for DOT output'
+          end
         end
       end
 

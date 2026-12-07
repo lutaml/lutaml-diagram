@@ -76,4 +76,22 @@ RSpec.describe Lutaml::Formatter::Graphviz do
       end
     end
   end
+
+  describe "type=" do
+    it "accepts DOT output" do
+      formatter = described_class.new
+      formatter.type = :dot
+
+      expect(formatter.type).to eq(:dot)
+    end
+
+    it "raises on non-DOT output types instead of writing DOT into them" do
+      formatter = described_class.new
+
+      expect { formatter.type = :png }
+        .to raise_error(ArgumentError, /unsupported output type :png/)
+      expect { formatter.type = :svg }
+        .to raise_error(ArgumentError, /unsupported output type :svg/)
+    end
+  end
 end

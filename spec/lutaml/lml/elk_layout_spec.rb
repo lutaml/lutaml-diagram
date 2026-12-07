@@ -11,6 +11,12 @@ RSpec.describe 'ELK diagram layout', :skip_unless_elkrb do
       formatter.type = :ps
       expect(formatter.format(document)).to start_with('%!PS-Adobe')
     end
+
+    it 'converts the diagram to PNG through svgpng' do
+      formatter = Lutaml::Formatter::Elk.new
+      formatter.type = :png
+      expect(formatter.format(document)).to start_with("\x89PNG\r\n\x1a\n".b)
+    end
   end
 
   let(:document) do
@@ -52,7 +58,7 @@ RSpec.describe 'ELK diagram layout', :skip_unless_elkrb do
 
   it 'raises on unsupported output types' do
     formatter = Lutaml::Formatter::Elk.new
-    expect { formatter.type = :png }.to raise_error(ArgumentError, /unsupported output type/)
+    expect { formatter.type = :gif }.to raise_error(ArgumentError, /unsupported output type/)
   end
 
   it 'escapes markup-sensitive label text' do
