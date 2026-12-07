@@ -44,7 +44,10 @@ module Lutaml
 
       def type=(value)
         super
-        @type = :dot unless VALID_TYPES.include?(@type)
+        return if VALID_TYPES.include?(@type)
+
+        raise ArgumentError,
+              "unsupported output type #{@type.inspect} (valid: #{VALID_TYPES.join(', ')})"
       end
 
       def format(node)

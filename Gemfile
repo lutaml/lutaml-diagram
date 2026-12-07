@@ -6,6 +6,8 @@ gemspec
 
 gem "pdfrb"
 gem "vectory"
+gem "svgpng"
+gem "fontist"
 gem "svg_conform"
 gem "rantly", "~> 2.0"
 gem "rspec"

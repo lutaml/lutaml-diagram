@@ -4,10 +4,10 @@ module Lutaml
   module Formatter
     # ELK-layout diagram formatter: builds an Elkrb::Graph from the
     # document, lays it out in-process (no external tools) and emits SVG,
-    # PS/EPS/EMF through vectory, or PDF through the pdfrb-backed
-    # SvgPdf renderer.
+    # PNG through the svgpng-backed SvgPng renderer, PS/EPS/EMF through
+    # vectory, or PDF through the pdfrb-backed SvgPdf renderer.
     class Elk
-      VALID_TYPES = %i[svg ps eps emf pdf].freeze
+      VALID_TYPES = %i[svg png ps eps emf pdf].freeze
 
       attr_reader :type
 
@@ -32,6 +32,7 @@ module Lutaml
       private
 
       def convert(svg)
+        return SvgPng.new(svg).render if @type == :png
         return SvgPdf.new(svg).render if @type == :pdf
 
         require 'vectory'

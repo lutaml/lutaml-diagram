@@ -22,6 +22,7 @@ module Lutaml
     autoload :Graphviz, "lutaml/lml/formatter/graphviz"
     autoload :Elk, "lutaml/lml/formatter/elk"
     autoload :SvgPdf, "lutaml/lml/formatter/svg_pdf"
+    autoload :SvgPng, "lutaml/lml/formatter/svg_png"
     autoload :Canonical, "lutaml/lml/formatter/canonical"
   end
 

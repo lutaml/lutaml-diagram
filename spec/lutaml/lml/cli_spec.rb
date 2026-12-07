@@ -36,22 +36,16 @@ RSpec.describe Lutaml::Cli::LmlCommands do
 
   def generate(path, dir)
     described_class.start(
-      ["generate", "-i", "yaml", "-o", File.join(dir, "out.dot"), path],
+      ["generate", "-i", "yaml", "-o", File.join(dir, "out.svg"), path],
     )
   end
 
   # The defect is CollectionTrueMissingError raised out of the YAML reload,
-  # before anything is rendered. Reaching Graphviz therefore proves the reload
-  # worked, and Graphviz shells out to `dot`, which CI runners do not have.
-  # So a missing binary at the render step is a pass, and any other error
-  # still fails the example.
+  # before anything is rendered. Reaching the default elk render and getting
+  # a written file proves the reload worked.
   def reload_through_cli(path, dir)
     generate(path, dir)
     :rendered
-  rescue Errno::ENOENT => e
-    raise unless e.message.include?("dot")
-
-    :reached_renderer
   end
 
   describe "generate -i yaml" do
@@ -62,8 +56,7 @@ RSpec.describe Lutaml::Cli::LmlCommands do
       Dir.mktmpdir do |dir|
         path = write_yaml("lml/data_s102_check.lml", dir)
 
-        expect(%i[rendered reached_renderer])
-          .to include(reload_through_cli(path, dir))
+        expect(reload_through_cli(path, dir)).to eq(:rendered)
       end
     end
 
@@ -71,14 +64,13 @@ RSpec.describe Lutaml::Cli::LmlCommands do
       Dir.mktmpdir do |dir|
         path = write_yaml("mixed_lml/instances.lml", dir)
 
-        expect(%i[rendered reached_renderer])
-          .to include(reload_through_cli(path, dir))
+        expect(reload_through_cli(path, dir)).to eq(:rendered)
       end
     end
 
     # The two examples above prove the command completes. They cannot prove the
-    # list came back, because these fixtures are instance data and the graphviz
-    # formatter only draws classes - the .dot it writes is empty boilerplate
+    # list came back, because these fixtures are instance data and the elk
+    # formatter only draws classes - the diagram it writes is empty boilerplate
     # either way. So assert the values through the handler the command actually
     # dispatches to for `-i yaml`, which is where the crash used to happen.
     it "recovers the list values through the handler generate dispatches to" do
@@ -141,10 +133,15 @@ RSpec.describe Lutaml::Cli::LmlCommands do
   end
 
   describe "generate binary output through the CLI file path" do
+    def write_model(dir)
+      src = File.join(dir, "models.lml")
+      File.write(src, "models C { class Kiln { attribute program, String } }")
+      src
+    end
+
     it "writes a PDF that re-parses through the CLI write path" do
       Dir.mktmpdir do |dir|
-        src = File.join(dir, "models.lml")
-        File.write(src, "models C { class Kiln { attribute program, String } }")
+        src = write_model(dir)
         out = File.join(dir, "kiln.pdf")
 
         described_class.start(
@@ -154,6 +151,33 @@ RSpec.describe Lutaml::Cli::LmlCommands do
         expect(File.binread(out)).to start_with("%PDF-1.")
         require "pdfrb"
         expect(Pdfrb::Validator.validate(Pdfrb.open(out))).to be_empty
+      end
+    end
+
+    it "writes a PNG when the output path ends in .png with the default layout" do
+      Dir.mktmpdir do |dir|
+        src = write_model(dir)
+        out = File.join(dir, "kiln.png")
+
+        described_class.start(["generate", src, "-o", out])
+
+        expect(File.binread(out)).to start_with("\x89PNG\r\n\x1a\n".b)
+      end
+    end
+
+    it "rejects PNG output from the graphviz formatter with a remedy" do
+      Dir.mktmpdir do |dir|
+        src = write_model(dir)
+        out = File.join(dir, "kiln.png")
+
+        expect do
+          described_class.start(
+            ["generate", src, "--layout", "graphviz", "-t", "png", "-o", out],
+          )
+        end.to raise_error(SystemExit) { |e| expect(e.status).to eq(1) }
+          .and output(/unsupported output type :png.*--layout elk/).to_stderr
+
+        expect(File.exist?(out)).to be(false)
       end
     end
   end
