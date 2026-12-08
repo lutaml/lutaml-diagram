@@ -22,7 +22,7 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.add_dependency "elkrb", "~> 2.0"
-  spec.add_dependency "lutaml-model", "~> 0.8.188"
+  spec.add_dependency "lutaml-model", "~> 0.8.214"
   spec.add_dependency "thor"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
