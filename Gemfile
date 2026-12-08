@@ -4,7 +4,6 @@ source "https://rubygems.org"
 
 gemspec
 
-gem "elkrb", "~> 2.0"
 gem "pdfrb"
 gem "vectory"
 gem "svg_conform"

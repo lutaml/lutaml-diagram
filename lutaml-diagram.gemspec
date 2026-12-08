@@ -21,12 +21,8 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = spec.homepage
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  # The LML language core (parser, model compiler, executor, LML seam
-  # namespaces) ships in lutaml-model from 0.8.188 (the lutaml-lml
-  # subsume); this gem reopens Lutaml::Formatter and Lutaml::Layout
-  # with the render backends and ships the CLI.
-  spec.add_dependency "lutaml-model", "~> 0.8.188"
   spec.add_dependency "elkrb", "~> 2.0"
+  spec.add_dependency "lutaml-model", "~> 0.8.188"
   spec.add_dependency "thor"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
