@@ -51,7 +51,10 @@ module Lutaml
 
       def render
         require "svgpng"
-        Svgpng.render(@svg, profile: {}, fonts: {},
+        # Graphviz, the renderer these PNGs replace, paints an opaque
+        # white canvas; svgpng defaults to transparency, which composites
+        # black in PDF embedding and dark viewers.
+        Svgpng.render(@svg, profile: { background: "#ffffff" }, fonts: {},
                             fallback_fonts: self.class.faces).png_bytes
       rescue LoadError
         raise Error, 'The svgpng gem is required for PNG output: ' \
