@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-require "lutaml/model"
+# The umbrella gem ships Lutaml::Model; requiring it by name keeps the
+# activation deterministic beside any transitively-bundled lutaml-model.
+require "lutaml"
 
 module Lutaml
   # Diagram rendering for the LutaML Model Language: the Graphviz, ELK
