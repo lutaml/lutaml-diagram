@@ -32,8 +32,3 @@ jobs:
     uses: metanorma/ci/.github/workflows/rubygems-release.yml@main
     with:
       next_version: ${{ github.event.inputs.next_version }}
-    secrets:
-      # OMIT rubygems-api-key: OIDC Trusted Publishing (USE_OIDC =
-      # rubygems-api-key == ''), configured for the lutaml gems on
-      # rubygems.org.
-      pat_token: ${{ secrets.LUTAML_CI_PAT_TOKEN }}
